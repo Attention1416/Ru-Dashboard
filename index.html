@@ -429,9 +429,30 @@
             box-shadow: inset 0 0 0 1px #6366f1;
         }
         .col-hidden { display: none !important; }
+        .sku-copy-field {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            vertical-align: middle;
+        }
+        .sku-copy-action {
+            flex: 0 0 auto;
+            padding: 2px 5px;
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            background: var(--surface);
+            color: var(--primary);
+            font-size: 10px;
+            font-weight: 650;
+            line-height: 1.35;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .sku-copy-action:hover { background: var(--primary-soft); border-color: var(--primary); }
         .sku-name {
             display: inline-block;
-            max-width: 230px;
+            min-width: 0;
+            max-width: 198px;
             overflow: hidden;
             text-overflow: ellipsis;
             vertical-align: middle;
@@ -794,7 +815,7 @@
                         <div>
                             <div class="flex items-center gap-2 mb-2">
                                 <div class="w-2.5 h-2.5 rounded-full bg-green-400 animate-pulse border border-white/50"></div>
-                                <p class="text-white/90 font-bold text-sm tracking-wider">最终净利润 (₽)</p>
+                                <p class="text-white/90 font-bold text-sm tracking-wider">最终净利润 (<span data-report-currency>₽</span>)</p>
                             </div>
                             <div class="text-5xl font-black tracking-tight" id="val_net_profit">0.00</div>
                         </div>
@@ -809,7 +830,7 @@
                             <div class="relative z-10">
                                 <div class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mb-3 border border-blue-100 shadow-sm"><i class="ph-bold ph-wallet text-xl"></i></div>
                                 <p class="text-slate-500 font-extrabold text-[13px] tracking-wider mb-1">平台实际回款</p>
-                                <div class="text-3xl font-extrabold text-slate-800"><span id="val_shouru">0.00</span> <span class="text-base text-slate-400 font-bold ml-1">₽</span></div>
+                                <div class="text-3xl font-extrabold text-slate-800"><span id="val_shouru">0.00</span> <span class="text-base text-slate-400 font-bold ml-1" data-report-currency>₽</span></div>
                             </div>
                             <p class="relative z-10 text-slate-400 text-[11px] mt-4 font-bold">等于: 签收金额 - 退货金额</p>
                         </div>
@@ -819,7 +840,7 @@
                             <div class="relative z-10">
                                 <div class="w-10 h-10 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center mb-3 border border-purple-100 shadow-sm"><i class="ph-bold ph-storefront text-xl"></i></div>
                                 <p class="text-slate-500 font-extrabold text-[13px] tracking-wider mb-1">WB销售总额(SPP)</p>
-                                <div class="text-3xl font-extrabold text-slate-800"><span id="val_wb_xiaoshou">0.00</span> <span class="text-base text-slate-400 font-bold ml-1">₽</span></div>
+                                <div class="text-3xl font-extrabold text-slate-800"><span id="val_wb_xiaoshou">0.00</span> <span class="text-base text-slate-400 font-bold ml-1" data-report-currency>₽</span></div>
                             </div>
                             <p class="relative z-10 text-slate-400 text-[11px] mt-4 font-bold">包含SPP的签收GMV</p>
                         </div>
@@ -832,7 +853,7 @@
                                     <div id="cogs-warning-dot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 bg-rose-500 rounded-full animate-ping"></div>
                                 </div>
                                 <p class="text-slate-500 font-extrabold text-[13px] tracking-wider mb-1">匹配发货总成本</p>
-                                <div class="text-3xl font-extrabold text-slate-800"><span id="val_cogs">0.00</span> <span class="text-base text-slate-400 font-bold ml-1">₽</span></div>
+                                <div class="text-3xl font-extrabold text-slate-800"><span id="val_cogs">0.00</span> <span class="text-base text-slate-400 font-bold ml-1" data-report-currency>₽</span></div>
                             </div>
                             <p class="relative z-10 text-slate-400 text-[11px] mt-4 font-bold">依据本地数据库实时换算</p>
                         </div>
@@ -861,7 +882,7 @@
                                     <p class="text-slate-500 font-extrabold text-xs uppercase">佣金</p>
                                     <span class="text-[10px] font-bold text-brand-700 bg-brand-50 px-1.5 py-0.5 rounded border border-brand-100"><span id="pct_yongjin">0.0</span>%</span>
                                 </div>
-                                <p class="font-black text-2xl text-slate-800 tracking-tight"><span id="val_yongjin">0.00</span> <span class="text-sm font-bold text-slate-400">₽</span></p>
+                                <p class="font-black text-2xl text-slate-800 tracking-tight"><span id="val_yongjin">0.00</span> <span class="text-sm font-bold text-slate-400" data-report-currency>₽</span></p>
                             </div>
                             <!-- 物流 -->
                             <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex flex-col justify-between">
@@ -869,7 +890,7 @@
                                     <p class="text-slate-500 font-extrabold text-xs uppercase">物流费</p>
                                     <span class="text-[10px] font-bold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-100"><span id="pct_wuliu">0.0</span>%</span>
                                 </div>
-                                <p class="font-black text-2xl text-slate-800 tracking-tight"><span id="val_wuliu">0.00</span> <span class="text-sm font-bold text-slate-400">₽</span></p>
+                                <p class="font-black text-2xl text-slate-800 tracking-tight"><span id="val_wuliu">0.00</span> <span class="text-sm font-bold text-slate-400" data-report-currency>₽</span></p>
                             </div>
                             <!-- 仓储 -->
                             <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex flex-col justify-between">
@@ -877,7 +898,7 @@
                                     <p class="text-slate-500 font-extrabold text-xs uppercase">仓储费</p>
                                     <span class="text-[10px] font-bold text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded border border-purple-100"><span id="pct_cangchu">0.0</span>%</span>
                                 </div>
-                                <p class="font-black text-2xl text-slate-800 tracking-tight"><span id="val_cangchu">0.00</span> <span class="text-sm font-bold text-slate-400">₽</span></p>
+                                <p class="font-black text-2xl text-slate-800 tracking-tight"><span id="val_cangchu">0.00</span> <span class="text-sm font-bold text-slate-400" data-report-currency>₽</span></p>
                             </div>
                             <!-- 银行 -->
                             <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex flex-col justify-between">
@@ -885,7 +906,7 @@
                                     <p class="text-slate-500 font-extrabold text-xs uppercase">银行收单</p>
                                     <span class="text-[10px] font-bold text-orange-700 bg-orange-50 px-1.5 py-0.5 rounded border border-orange-100"><span id="pct_yinxing">0.0</span>%</span>
                                 </div>
-                                <p class="font-black text-2xl text-slate-800 tracking-tight"><span id="val_yinxing">0.00</span> <span class="text-sm font-bold text-slate-400">₽</span></p>
+                                <p class="font-black text-2xl text-slate-800 tracking-tight"><span id="val_yinxing">0.00</span> <span class="text-sm font-bold text-slate-400" data-report-currency>₽</span></p>
                             </div>
                             <!-- 其它 -->
                             <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex flex-col justify-between">
@@ -893,7 +914,7 @@
                                     <p class="text-slate-500 font-extrabold text-xs uppercase">其它/推广</p>
                                     <span class="text-[10px] font-bold text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200"><span id="pct_qita">0.0</span>%</span>
                                 </div>
-                                <p class="font-black text-2xl text-slate-800 tracking-tight"><span id="val_qita">0.00</span> <span class="text-sm font-bold text-slate-400">₽</span></p>
+                                <p class="font-black text-2xl text-slate-800 tracking-tight"><span id="val_qita">0.00</span> <span class="text-sm font-bold text-slate-400" data-report-currency>₽</span></p>
                             </div>
                             <!-- 验收 -->
                             <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex flex-col justify-between">
@@ -901,31 +922,31 @@
                                     <p class="text-slate-500 font-extrabold text-xs uppercase">验收</p>
                                     <span class="text-[10px] font-bold text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded border border-teal-100"><span id="pct_yanshou">0.0</span>%</span>
                                 </div>
-                                <p class="font-black text-2xl text-slate-800 tracking-tight"><span id="val_yanshou">0.00</span> <span class="text-sm font-bold text-slate-400">₽</span></p>
+                                <p class="font-black text-2xl text-slate-800 tracking-tight"><span id="val_yanshou">0.00</span> <span class="text-sm font-bold text-slate-400" data-report-currency>₽</span></p>
                             </div>
                             <!-- 罚款/额外付款 -->
                             <div class="bg-rose-50/70 p-5 rounded-2xl border border-rose-100 shadow-sm">
                                 <p class="text-rose-600 font-black text-xs mb-3">罚款</p>
-                                <p class="font-black text-2xl text-rose-700 tracking-tight"><span id="val_fakuan">0.00</span> <span class="text-sm font-bold text-rose-400">₽</span></p>
+                                <p class="font-black text-2xl text-rose-700 tracking-tight"><span id="val_fakuan">0.00</span> <span class="text-sm font-bold text-rose-400" data-report-currency>₽</span></p>
                             </div>
                             <div class="bg-amber-50/70 p-5 rounded-2xl border border-amber-100 shadow-sm">
                                 <p class="text-amber-600 font-black text-xs mb-3">额外付款</p>
-                                <p class="font-black text-2xl text-amber-700 tracking-tight"><span id="val_ewai">0.00</span> <span class="text-sm font-bold text-amber-400">₽</span></p>
+                                <p class="font-black text-2xl text-amber-700 tracking-tight"><span id="val_ewai">0.00</span> <span class="text-sm font-bold text-amber-400" data-report-currency>₽</span></p>
                             </div>
                             <!-- 平台补偿 -->
                             <div class="bg-emerald-50/40 p-5 rounded-2xl border border-emerald-100 shadow-sm flex flex-col justify-center">
                                 <p class="text-emerald-700 font-extrabold text-xs mb-3 uppercase">平台补偿</p>
-                                <div class="text-xs text-emerald-800 font-bold flex justify-between">缺陷: <span>+<span id="val_quexian">0.00</span> ₽</span></div>
-                                <div class="text-xs text-emerald-800 font-bold mt-2 flex justify-between">损害: <span>+<span id="val_sunhai">0.00</span> ₽</span></div>
+                                <div class="text-xs text-emerald-800 font-bold flex justify-between">缺陷: <span>+<span id="val_quexian">0.00</span> <span data-report-currency>₽</span></span></div>
+                                <div class="text-xs text-emerald-800 font-bold mt-2 flex justify-between">损害: <span>+<span id="val_sunhai">0.00</span> <span data-report-currency>₽</span></span></div>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
-                    <div class="glass-panel p-5 rounded-2xl shadow-sm border border-slate-100"><p class="text-xs font-black text-slate-400 mb-2 uppercase">签收明细</p><p class="font-black text-2xl text-slate-800"><span id="val_qianshou">0.00</span> <span class="text-sm">₽</span></p><p class="text-sm font-bold text-emerald-600 mt-1"><span id="val_qianshou_jian">0</span> 件</p></div>
-                    <div class="glass-panel p-5 rounded-2xl shadow-sm border border-slate-100"><p class="text-xs font-black text-slate-400 mb-2 uppercase">退货占压</p><p class="font-black text-2xl text-rose-600"><span id="val_tuihuo">0.00</span> <span class="text-sm">₽</span></p><p class="text-sm font-bold text-rose-500 mt-1"><span id="val_tuihuo_jian">0</span> 件</p></div>
-                    <div class="glass-panel p-5 rounded-2xl shadow-sm border border-slate-100"><p class="text-xs font-black text-slate-400 mb-2 uppercase">平均客单价</p><p class="font-black text-2xl text-slate-800 mt-3"><span id="val_pingjun_shoujia">0.00</span> <span class="text-sm">₽</span></p></div>
+                    <div class="glass-panel p-5 rounded-2xl shadow-sm border border-slate-100"><p class="text-xs font-black text-slate-400 mb-2 uppercase">签收明细</p><p class="font-black text-2xl text-slate-800"><span id="val_qianshou">0.00</span> <span class="text-sm" data-report-currency>₽</span></p><p class="text-sm font-bold text-emerald-600 mt-1"><span id="val_qianshou_jian">0</span> 件</p></div>
+                    <div class="glass-panel p-5 rounded-2xl shadow-sm border border-slate-100"><p class="text-xs font-black text-slate-400 mb-2 uppercase">退货占压</p><p class="font-black text-2xl text-rose-600"><span id="val_tuihuo">0.00</span> <span class="text-sm" data-report-currency>₽</span></p><p class="text-sm font-bold text-rose-500 mt-1"><span id="val_tuihuo_jian">0</span> 件</p></div>
+                    <div class="glass-panel p-5 rounded-2xl shadow-sm border border-slate-100"><p class="text-xs font-black text-slate-400 mb-2 uppercase">平均客单价</p><p class="font-black text-2xl text-slate-800 mt-3"><span id="val_pingjun_shoujia">0.00</span> <span class="text-sm" data-report-currency>₽</span></p></div>
                     <div class="glass-panel p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-between"><div><p class="text-xs font-black text-slate-400 mb-1 uppercase">平均WB折扣</p><p class="font-black text-2xl text-brand-600 mt-1"><span id="val_pingtai_zhekou">0.00</span> %</p></div><div class="mt-4 pt-4 border-t border-slate-100/80"><p class="text-xs font-black text-slate-400 mb-1 uppercase">实际交货</p><p class="font-black text-xl text-slate-800"><span id="val_jiaohuo_shuliang">0</span> 件</p></div></div>
                     <div class="p-5 rounded-2xl shadow-sm border border-emerald-200 bg-emerald-50"><p class="text-xs font-black text-emerald-700 mb-2 uppercase">净签收率</p><p class="font-black text-4xl text-emerald-600 mt-1 tracking-tight"><span id="val_qianshou_lv">0.00</span><span class="text-2xl">%</span></p></div>
                 </div>
@@ -963,7 +984,7 @@
                         
                         <button onclick="clearAllFilters()" class="clear-filter-action hidden" id="btnClearFilters"><i class="ph-bold ph-funnel-x mr-1"></i> 清除筛选</button>
                         <span id="unallocated-total" class="hidden text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200 shadow-inner">
-                            全局杂费: <span class="text-slate-800" id="val_unallocated">0</span> ₽
+                            全局杂费: <span class="text-slate-800" id="val_unallocated">0</span> <span data-report-currency>₽</span>
                         </span>
 
                         <div class="tax-control-card">
@@ -995,11 +1016,11 @@
                 <div id="brief-kpi-strip" class="brief-kpi-strip hidden">
                     <div class="brief-kpi-card">
                         <div class="brief-kpi-label"><i class="ph-bold ph-tag"></i> 加权平均售价</div>
-                        <div class="brief-kpi-value"><span id="brief-kpi-avg-price">0.00</span><span class="brief-kpi-unit">₽</span></div>
+                        <div class="brief-kpi-value"><span id="brief-kpi-avg-price">0.00</span><span class="brief-kpi-unit" data-report-currency>₽</span></div>
                     </div>
                     <div class="brief-kpi-card">
                         <div class="brief-kpi-label"><i class="ph-bold ph-receipt"></i> 加权单件税金</div>
-                        <div class="brief-kpi-value"><span id="brief-kpi-tax">0.00</span><span class="brief-kpi-unit">₽/件</span></div>
+                        <div class="brief-kpi-value"><span id="brief-kpi-tax">0.00</span><span class="brief-kpi-unit"><span data-report-currency>₽</span>/件</span></div>
                     </div>
                     <div class="brief-kpi-card">
                         <div class="brief-kpi-label"><i class="ph-bold ph-coins"></i> 加权单件净利润</div>
@@ -1381,7 +1402,7 @@
                 19: /^цена розничная с учетом согласованной скидки/, 28: /^компенсация платежных услуг/,
                 29: /^размер компенсации платежных услуг/, 33: /^к перечислению продавцу/,
                 34: /^количество доставок$/, 36: /^услуги по доставке товара/, 40: /^общая сумма штрафов$/,
-                41: /^корректировка вознаграждения/, 42: /^виды доставок, штрафов и корректировок/,
+                41: /^корректировка вознаграждения/, 42: /^виды (?:доставок|логистики), штрафов и корректировок/,
                 59: /^хранение$/, 60: /^удержания$/, 61: /^услуга по обработке товара$/
             },
             inventory: {
@@ -1392,12 +1413,32 @@
             ads: { 1: /^(номенклатура|артикул wb)$/, 2: /^затраты(?:[\s,(]|$)/ }
         };
 
+        function normalizeReportHeader(value) {
+            return cleanStr(value).toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ');
+        }
+
+        function getReportCurrency() {
+            const agentVatHeader = normalizeReportHeader(rawData.financial?.[0]?.[88]); // CK
+            return agentVatHeader === 'удержание агентского ндс' ? 'KGS' : '₽';
+        }
+
+        function formatReportLabel(label) {
+            return label.replace('₽', getReportCurrency());
+        }
+
+        function updateReportCurrencyLabels() {
+            const unit = getReportCurrency();
+            document.querySelectorAll('[data-report-currency]').forEach(element => {
+                element.textContent = unit;
+            });
+        }
+
         function getReportRows(workbook, dbKey) {
             const expected = Object.entries(reportHeaders[dbKey]);
             for (const sheetName of workbook.SheetNames) {
                 const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1, blankrows: false });
                 const headerIndex = rows.slice(0, 20).findIndex(row => expected.every(([column, pattern]) =>
-                    pattern.test(cleanStr(row[column]).toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' '))
+                    pattern.test(normalizeReportHeader(row[column]))
                 ));
                 if (headerIndex !== -1) return rows.slice(headerIndex);
             }
@@ -1429,6 +1470,7 @@
                 const readId = ++currentRead;
                 pendingReports.add(dbKey);
                 rawData[dbKey] = null;
+                if (dbKey === 'financial') updateReportCurrencyLabels();
                 invalidateSkuReport();
                 const refreshDashboard = () => {
                     if (dbKey === 'financial' && document.getElementById('module-dashboard').style.display === 'block') {
@@ -1445,6 +1487,12 @@
                     if (readId !== currentRead) return;
                     pendingReports.delete(dbKey);
                     rawData[dbKey] = rows;
+                    if (dbKey === 'financial') {
+                        updateReportCurrencyLabels();
+                        renderHeaders();
+                        renderBriefHeaders();
+                        if (rows) message += ' · ' + getReportCurrency();
+                    }
                     status.textContent = file.name + ' · ' + message;
                     status.className = 'text-[10px] font-bold mt-0.5 break-all ' + (rows ? 'text-emerald-600' : 'text-rose-600');
                     document.getElementById('generate-sku-report').disabled = pendingReports.size > 0;
@@ -1642,7 +1690,7 @@
                                 label: function(context) { 
                                     let label = context.label || ''; if (label) label += ': ';
                                     if (context.raw !== null) {
-                                        label += '₽ ' + context.raw.toLocaleString('zh-CN', {minimumFractionDigits: 2});
+                                        label += getReportCurrency() + ' ' + context.raw.toLocaleString('zh-CN', {minimumFractionDigits: 2});
                                         if(context.label === '最终净利润' && context.raw === 0) label += ' (因亏损此处隐藏)';
                                     }
                                     return label; 
@@ -1711,7 +1759,6 @@
         const briefColumnsConfig = [
             { key: 'sellerSku', label: '货号 / 商品', type: 'string', align: 'left', minW: '150px', bg: 'cell-main' },
             { key: 'wbSku', label: 'WB商品编号', type: 'string', align: 'left', bg: 'cell-main' },
-            { key: 'financialStatus', label: '财报状态', type: 'string', align: 'center', bg: 'cell-main' },
             { key: 'inTransit', label: '运输', type: 'number', align: 'center', group: 'grp-inv', bg: 'cell-sub' },
             { key: 'returned', label: '退回', type: 'number', align: 'center', group: 'grp-inv', bg: 'cell-sub' },
             { key: 'stock', label: '平台库存', type: 'number', align: 'center', group: 'grp-inv', bg: 'cell-sub' },
@@ -2026,6 +2073,7 @@
             });
 
             const coverage = document.getElementById('sku-coverage');
+            const currencySuffix = ' ' + getReportCurrency();
             const financialCount = financialSkus.length;
             const matchedInventory = financialSkus.filter(s => s.stock !== null).length;
             const nonFinancialStorage = nonFinancialSkus.reduce((total, s) => total + (s.storage ?? 0), 0);
@@ -2036,17 +2084,17 @@
                 '财报缺成本 ' + missingCosts + '/' + financialCount
             ];
             if (!rawData.storage) messages.push('仓储未导入');
-            else if (nonFinancialStorage !== 0) messages.push('无财报商品仓储费 ' + formatMoney(nonFinancialStorage) + ' ₽');
+            else if (nonFinancialStorage !== 0) messages.push('无财报商品仓储费 ' + formatMoney(nonFinancialStorage) + currencySuffix);
             if (!rawData.ads) messages.push('广告未导入');
-            else if (nonFinancialAds !== 0) messages.push('无财报商品推广费 ' + formatMoney(nonFinancialAds) + ' ₽');
-            if (storageWithoutId !== 0) messages.push('无法识别 WB 编号的仓储费 ' + formatMoney(storageWithoutId) + ' ₽');
-            if (adsWithoutId !== 0) messages.push('无法识别 WB 编号的推广费 ' + formatMoney(adsWithoutId) + ' ₽');
-            messages.push('财务推广实扣 ' + formatMoney(financialPromotionDeductions) + ' ₽');
-            if (rawData.ads) messages.push('推广统计花费 ' + formatMoney(promotionSpend) + ' ₽');
+            else if (nonFinancialAds !== 0) messages.push('无财报商品推广费 ' + formatMoney(nonFinancialAds) + currencySuffix);
+            if (storageWithoutId !== 0) messages.push('无法识别 WB 编号的仓储费 ' + formatMoney(storageWithoutId) + currencySuffix);
+            if (adsWithoutId !== 0) messages.push('无法识别 WB 编号的推广费 ' + formatMoney(adsWithoutId) + currencySuffix);
+            messages.push('财务推广实扣 ' + formatMoney(financialPromotionDeductions) + currencySuffix);
+            if (rawData.ads) messages.push('推广统计花费 ' + formatMoney(promotionSpend) + currencySuffix);
             if (!rawData.storage || !rawData.ads || storageWithoutId !== 0 || adsWithoutId !== 0) {
                 messages.push('利润按已匹配的费用估算');
             }
-            if (unclassifiedDeductions !== 0) messages.push('其他无 SKU 财务扣款待对账 ' + formatMoney(unclassifiedDeductions) + ' ₽');
+            if (unclassifiedDeductions !== 0) messages.push('其他无 SKU 财务扣款待对账 ' + formatMoney(unclassifiedDeductions) + currencySuffix);
             if (globalUnallocated !== 0 && positiveGMV === 0) messages.push('无正 GMV，杂费待分摊');
             coverage.textContent = messages.join('　·　');
             coverage.classList.remove('hidden');
@@ -2163,11 +2211,44 @@
 
         function formatSkuCell(value, item, column) {
             const escaped = escapeHtml(value);
-            if (column.key === 'sellerSku') return `<span class="sku-name" title="${escaped}">${escaped}</span>`;
+            if (column.key === 'sellerSku' || column.key === 'wbSku') {
+                const isName = column.key === 'sellerSku';
+                const text = isName ? `<span class="sku-name" title="${escaped}">${escaped}</span>` : `<span>${escaped}</span>`;
+                if (!value || value === '—' || (isName && value === '未知')) return text;
+
+                const label = isName ? '复制货号或商品名' : '复制 WB 商品编号';
+                return `<span class="sku-copy-field">${text}<button type="button" class="sku-copy-action" data-copy-sku="${escaped}" aria-label="${label}" title="${label}">复制</button></span>`;
+            }
             if (column.key === 'financialStatus' && item.financialStatus === '无财报') {
                 return `<span class="sku-source-label" title="在库存、仓储或推广报表中有记录">${escaped}</span>`;
             }
             return escaped;
+        }
+
+        async function copySkuValue(button) {
+            const value = button.dataset.copySku;
+            try {
+                await navigator.clipboard.writeText(value);
+            } catch {
+                // Standalone local HTML may need the older clipboard path.
+                const field = document.createElement('textarea');
+                field.value = value;
+                field.readOnly = true;
+                field.tabIndex = -1;
+                field.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none';
+                document.body.appendChild(field);
+                try {
+                    field.select();
+                    if (!document.execCommand('copy')) throw new Error('Clipboard unavailable');
+                } catch {
+                    showToast('复制失败，请检查浏览器的剪贴板权限。');
+                    return;
+                } finally {
+                    field.remove();
+                    button.focus({ preventScroll: true });
+                }
+            }
+            showToast('已复制，可粘贴到店铺后台搜索。');
         }
 
         function applyFiltersAndRender() {
@@ -2214,7 +2295,7 @@
                 html += `<th class="${thClasses}" style="${col.minW ? `min-width: ${col.minW};` : ''}" data-col="${index}">
                         <div class="flex items-center gap-1.5 ${col.align === 'center' ? 'justify-center' : ''}">
                             <div class="cursor-pointer flex items-center gap-1 head-sort ${col.bg === 'dark-cell' ? 'hover:text-slate-200' : 'hover:text-slate-900'} transition-colors" data-key="${col.key}">
-                                <span>${col.label}</span> ${sortIcon}
+                                <span>${formatReportLabel(col.label)}</span> ${sortIcon}
                             </div>
                             <div class="cursor-pointer ml-1 head-filter ${filterIconClass}" data-key="${col.key}"><i class="ph-fill ph-funnel"></i></div>
                         </div>
@@ -2320,7 +2401,7 @@
                     <th class="${thClasses}" style="${col.minW ? `min-width: ${col.minW};` : ''}" data-col="${index}">
                         <div class="flex items-center gap-1.5 ${col.align === 'center' ? 'justify-center' : (col.align === 'right' ? 'justify-end' : '')}">
                             <div class="cursor-pointer flex items-center gap-1 head-sort text-slate-700 hover:text-slate-900 transition-colors" data-key="${col.key}">
-                                <span>${col.label}</span> ${sortIcon}
+                                <span>${formatReportLabel(col.label)}</span> ${sortIcon}
                             </div>
                             <div class="cursor-pointer ml-1 head-filter ${filterIconClass}" data-key="${col.key}">
                                 <i class="ph-fill ph-funnel"></i>
@@ -2403,7 +2484,7 @@
 
             popup.innerHTML = `
                 <div class="flex items-center justify-between mb-3 px-1">
-                    <p class="text-xs font-bold text-slate-800">筛选: ${colDef.label}</p>
+                    <p class="text-xs font-bold text-slate-800">筛选: ${formatReportLabel(colDef.label)}</p>
                     <button class="text-slate-400 hover:text-rose-500" onclick="closeFilterPopup()"><i class="ph-bold ph-x"></i></button>
                 </div>
                 <div class="relative mb-2">
@@ -2604,7 +2685,7 @@
         }
 
         function handleMouseDown(e) {
-            if (e.altKey) return; 
+            if (e.altKey || e.target.closest('.sku-copy-action')) return;
             const td = e.target.closest('td'); if (!td || td.hasAttribute('colspan')) return;
             let r = parseInt(td.dataset.row); let c = parseInt(td.dataset.col);
             if (e.shiftKey && lastSelectedCell) {
@@ -2637,7 +2718,11 @@
         ['tableBody', 'briefTableBody'].forEach(id => {
             const el = document.getElementById(id);
             if(el) {
-                el.addEventListener('click', handleAltClick);
+                el.addEventListener('click', event => {
+                    const copyButton = event.target.closest('.sku-copy-action');
+                    if (copyButton) copySkuValue(copyButton);
+                    else handleAltClick(event);
+                });
                 el.addEventListener('mousedown', handleMouseDown);
                 el.addEventListener('mouseover', handleMouseOver);
             }
