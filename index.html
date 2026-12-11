@@ -436,19 +436,32 @@
             vertical-align: middle;
         }
         .sku-copy-action {
+            position: relative;
             flex: 0 0 auto;
-            padding: 2px 5px;
-            border: 1px solid var(--line);
+            width: 22px;
+            height: 20px;
+            padding: 0;
+            border: 0;
             border-radius: 4px;
-            background: var(--surface);
-            color: var(--primary);
-            font-size: 10px;
-            font-weight: 650;
-            line-height: 1.35;
-            white-space: nowrap;
+            background: transparent;
+            color: var(--text-soft);
             cursor: pointer;
         }
-        .sku-copy-action:hover { background: var(--primary-soft); border-color: var(--primary); }
+        .sku-copy-action:hover, .sku-copy-action:focus-visible {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+        .sku-copy-action::before, .sku-copy-action::after {
+            content: '';
+            position: absolute;
+            box-sizing: border-box;
+            width: 8px;
+            height: 9px;
+            border: 1px solid currentColor;
+            border-radius: 2px;
+        }
+        .sku-copy-action::before { top: 4px; left: 5px; }
+        .sku-copy-action::after { top: 7px; left: 8px; background: var(--surface); }
         .sku-name {
             display: inline-block;
             min-width: 0;
@@ -932,6 +945,9 @@
                             <div class="bg-amber-50/70 p-5 rounded-2xl border border-amber-100 shadow-sm">
                                 <p class="text-amber-600 font-black text-xs mb-3">额外付款</p>
                                 <p class="font-black text-2xl text-amber-700 tracking-tight"><span id="val_ewai">0.00</span> <span class="text-sm font-bold text-amber-400" data-report-currency>₽</span></p>
+                                <p id="dashboard-agent-vat" hidden class="mt-2 text-xs font-semibold leading-snug text-amber-800" title="财报 CK 列销售扣额减去退货冲回，已计入平台结算">
+                                    平台代扣增值税 <span class="whitespace-nowrap"><span id="val_agent_vat">0.00</span> <span data-report-currency>₽</span></span>
+                                </p>
                             </div>
                             <!-- 平台补偿 -->
                             <div class="bg-emerald-50/40 p-5 rounded-2xl border border-emerald-100 shadow-sm flex flex-col justify-center">
@@ -1417,9 +1433,14 @@
             return cleanStr(value).toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ');
         }
 
+        const AGENT_VAT_COLUMN = 88; // CK
+
+        function hasAgentVatColumn(header) {
+            return normalizeReportHeader(header?.[AGENT_VAT_COLUMN]) === 'удержание агентского ндс';
+        }
+
         function getReportCurrency() {
-            const agentVatHeader = normalizeReportHeader(rawData.financial?.[0]?.[88]); // CK
-            return agentVatHeader === 'удержание агентского ндс' ? 'KGS' : '₽';
+            return hasAgentVatColumn(rawData.financial?.[0]) ? 'KGS' : '₽';
         }
 
         function formatReportLabel(label) {
@@ -1531,6 +1552,8 @@
         // 大盘看板渲染引擎 (Dashboard)
         // ==========================================
         function calculateAndRenderDashboard(json, useAnimation) {
+            const hasAgentVat = hasAgentVatColumn(json[0]);
+            let netAgentVat = 0;
             let qianshou_T = 0, qianshou_N = 0, tuihuo_T = 0, tuihuo_N = 0;
             let wb_sale_pos = 0, wb_sale_neg = 0, delivery_total = 0, delivery_sub = 0;
             let yinxing_shoudan = 0, ah_sales = 0, ah_returns = 0, ah_korrektirovka = 0;
@@ -1553,6 +1576,12 @@
                 const val_AI = parseWBNumber(row[34]); const val_AK = parseWBNumber(row[36]); const val_AO = parseWBNumber(row[40]);
                 const val_AP = parseWBNumber(row[41]); const val_BH = parseWBNumber(row[59]); const val_BI = parseWBNumber(row[60]);
                 const val_BJ = parseWBNumber(row[61]);
+
+                if (hasAgentVat) {
+                    const agentVat = parseWBNumber(row[AGENT_VAT_COLUMN]);
+                    if (status_J === 'Продажа') netAgentVat += agentVat;
+                    if (status_J === 'Возврат') netAgentVat -= agentVat;
+                }
 
                 if (SALE_STATUS.includes(status_K) || RETURN_STATUS.includes(status_K)) {
                     const dateM = parseWBDate(row[12]);
@@ -1652,6 +1681,8 @@
             animateValue('val_qita', 0, qita_kouchu, animSpeed, true); animateValue('pct_qita', 0, pct_qita, animSpeed, false);
             animateValue('val_yanshou', 0, yanshou, animSpeed, true); animateValue('pct_yanshou', 0, pct_yanshou, animSpeed, false);
             animateValue('val_fakuan', 0, fakuan, animSpeed, true); animateValue('val_ewai', 0, ewai_fukuan, animSpeed, true);
+            document.getElementById('dashboard-agent-vat').hidden = !hasAgentVat;
+            if (hasAgentVat) animateValue('val_agent_vat', 0, netAgentVat, animSpeed, true);
             animateValue('val_quexian', 0, quexian_peichang, animSpeed, true); animateValue('val_sunhai', 0, sunhai_peichang, animSpeed, true);
 
             animateValue('val_qianshou', 0, qianshou_T, animSpeed, true); animateValue('val_qianshou_jian', 0, qianshou_N, animSpeed, false);
@@ -2217,7 +2248,7 @@
                 if (!value || value === '—' || (isName && value === '未知')) return text;
 
                 const label = isName ? '复制货号或商品名' : '复制 WB 商品编号';
-                return `<span class="sku-copy-field">${text}<button type="button" class="sku-copy-action" data-copy-sku="${escaped}" aria-label="${label}" title="${label}">复制</button></span>`;
+                return `<span class="sku-copy-field">${text}<button type="button" class="sku-copy-action" data-copy-sku="${escaped}" aria-label="${label}" title="${label}"></button></span>`;
             }
             if (column.key === 'financialStatus' && item.financialStatus === '无财报') {
                 return `<span class="sku-source-label" title="在库存、仓储或推广报表中有记录">${escaped}</span>`;
