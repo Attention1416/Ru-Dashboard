@@ -429,7 +429,15 @@
             box-shadow: inset 0 0 0 1px #6366f1;
         }
         .col-hidden { display: none !important; }
-        .inventory-only-label {
+        .sku-name {
+            display: inline-block;
+            max-width: 230px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+        .sku-source-label {
             display: inline-block;
             margin-left: 4px;
             padding: 1px 4px;
@@ -1063,7 +1071,6 @@
         let expenseChartInstance = null;
 
         let skuDataList = [];
-        let inventoryOnlyDataList = [];       
         let filteredDataList = [];  
         let sortConfig = { key: null, direction: null }; 
         let activeFilters = {}; 
@@ -1400,7 +1407,6 @@
         function invalidateSkuReport() {
             hasSkuReport = false;
             skuDataList = [];
-            inventoryOnlyDataList = [];
             briefDataList = [];
             activeFilters = {};
             briefActiveFilters = {};
@@ -1663,8 +1669,9 @@
         // SKU 精算台渲染引擎 (SKU Detail/Brief)
         // ==========================================
         const columnsConfig = [
-            { key: 'sellerSku', label: '卖家商品编号', type: 'string', align: 'left', minW: '150px' },
-            { key: 'wbSku', label: 'WB商品编号', type: 'string', align: 'left', minW: '120px', groupBorder: true },
+            { key: 'sellerSku', label: '货号 / 商品', type: 'string', align: 'left', minW: '150px' },
+            { key: 'wbSku', label: 'WB商品编号', type: 'string', align: 'left', minW: '120px' },
+            { key: 'financialStatus', label: '财报状态', type: 'string', align: 'center', groupBorder: true },
             { key: 'size', label: '尺寸', type: 'string', align: 'center' },
             { key: 'barcode', label: '条形码', type: 'string', align: 'center', groupBorder: true },
             { key: 'inTransit', label: '在途', type: 'number', align: 'center', bg: 'bg-blue-50' },
@@ -1683,7 +1690,7 @@
             { key: 'bankFee', label: '银行收单付款', type: 'money', align: 'center', color: 'text-slate-700 font-medium' },
             { key: 'logistics', label: '物流', type: 'money', align: 'center', color: 'text-slate-700 font-medium' },
             { key: 'storage', label: '存储费', type: 'money', align: 'center', bg: 'bg-purple-50', color: 'text-purple-700 font-medium' },
-            { key: 'otherDeductions', label: '其他扣除(推广)', type: 'money', align: 'center', bg: 'bg-orange-50', color: 'text-orange-700 font-medium' },
+            { key: 'otherDeductions', label: '推广花费 (₽)', type: 'money', align: 'center', bg: 'bg-orange-50', color: 'text-orange-700 font-medium' },
             { key: 'acceptanceFee', label: '验收费用', type: 'money', align: 'center', color: 'text-slate-700 font-medium', groupBorder: true },
             { key: 'defectComp', label: '缺陷赔偿', type: 'money', align: 'center', color: 'text-teal-600 font-bold' },
             { key: 'damageComp', label: '损害赔偿', type: 'money', align: 'center', color: 'text-teal-600 font-bold' },
@@ -1702,7 +1709,9 @@
         let foldedState = { 'grp-inv': true, 'grp-signoff': true, 'grp-fee': true, 'grp-avgprice': true, 'grp-calc': true };
 
         const briefColumnsConfig = [
-            { key: 'sellerSku', label: '货号', type: 'string', align: 'left', minW: '150px', bg: 'cell-main' },
+            { key: 'sellerSku', label: '货号 / 商品', type: 'string', align: 'left', minW: '150px', bg: 'cell-main' },
+            { key: 'wbSku', label: 'WB商品编号', type: 'string', align: 'left', bg: 'cell-main' },
+            { key: 'financialStatus', label: '财报状态', type: 'string', align: 'center', bg: 'cell-main' },
             { key: 'inTransit', label: '运输', type: 'number', align: 'center', group: 'grp-inv', bg: 'cell-sub' },
             { key: 'returned', label: '退回', type: 'number', align: 'center', group: 'grp-inv', bg: 'cell-sub' },
             { key: 'stock', label: '平台库存', type: 'number', align: 'center', group: 'grp-inv', bg: 'cell-sub' },
@@ -1726,6 +1735,8 @@
             { key: 'pctDamage', label: '损坏赔偿占比', type: 'percent', align: 'center', group: 'grp-fee', bg: 'cell-sub' },
             { key: 'pctFines', label: '罚款占比', type: 'percent', align: 'center', group: 'grp-fee', bg: 'cell-sub' },
             { key: 'pctExtra', label: '额外付款占比', type: 'percent', align: 'center', group: 'grp-fee', bg: 'cell-sub' },
+            { key: 'storage', label: '仓储费 (₽)', type: 'money', align: 'center', group: 'grp-fee', showInOverview: true, bg: 'cell-main' },
+            { key: 'otherDeductions', label: '推广花费 (₽)', type: 'money', align: 'center', group: 'grp-fee', showInOverview: true, bg: 'cell-main' },
             { key: 'pctTotalFees', label: '平台费用总比', type: 'percent', align: 'center', color: 'text-rose-600 font-black text-[14px]', groupBorder: true, toggleControl: 'grp-fee', bg: 'cell-main' },
             
             { key: 'bookGrossMargin', label: '毛利润(扣除账面成本)', type: 'money', align: 'center', group: 'grp-avgprice', bg: 'cell-sub' },
@@ -1743,7 +1754,8 @@
             { key: 'estDamage3', label: '预估货损3%', type: 'money', align: 'center', group: 'grp-calc', bg: 'cell-sub' },
             { key: 'returnAmount', label: '回款金额', type: 'money', align: 'center', group: 'grp-calc', bg: 'cell-sub' },
             { key: 'returnLoss3', label: '回款损耗3%', type: 'money', align: 'center', group: 'grp-calc', bg: 'cell-sub' },
-            { key: 'netProfitRUB', label: '净利润₽', type: 'money', align: 'center', group: 'grp-calc', bg: 'cell-sub' },
+            { key: 'netProfitRUB', label: '单件净利润 (₽)', type: 'money', align: 'center', group: 'grp-calc', bg: 'cell-sub' },
+            { key: 'periodProfitRUB', label: '本期利润 (₽)', type: 'money', align: 'center', group: 'grp-calc', showInOverview: true, isColorText: true, bg: 'cell-main' },
             
             { key: 'unitNetProfitRMB', label: '单件净利润RMB', type: 'money', align: 'center', isColorText: true, toggleControl: 'grp-calc', bg: 'cell-main' },
             { key: 'unitNetProfitRate', label: '单件净利润率', type: 'percent', align: 'center', isDataBar: true, bg: 'cell-main' }, 
@@ -1848,6 +1860,7 @@
                 if (!skuMap[wbId]) {
                     skuMap[wbId] = {
                         originalIndex: originIndexCounter++,
+                        financialStatus: '有财报',
                         wbSku: wbId, sellerSku: cleanStr(row[5]) || "未知", size: cleanStr(row[7]) || "-", barcode: barcode || "-",
                         inTransit: null, returned: null, stock: null,
                         signoffItem: 0, returnItem: 0, damageItem: 0, deliveryCount: 0,
@@ -1888,38 +1901,50 @@
 
             }
 
-            const inventoryOnlyById = new Map();
+            const nonFinancialById = new Map();
+            const getReportSku = (wbId, metadata = {}) => {
+                if (skuMap[wbId]) return skuMap[wbId];
+                if (!/^[1-9]\d*$/.test(wbId)) return null;
+                let sku = nonFinancialById.get(wbId);
+                if (!sku) {
+                    sku = {
+                        originalIndex: originIndexCounter++,
+                        wbSku: wbId,
+                        financialStatus: '无财报',
+                        inTransit: null, returned: null, stock: null,
+                        storage: null, otherDeductions: null
+                    };
+                    nonFinancialById.set(wbId, sku);
+                }
+                for (const [field, value] of Object.entries(metadata)) {
+                    if (value && !sku[field]) sku[field] = value;
+                }
+                return sku;
+            };
+
             if (rawData.inventory) {
                 for (let i = 1; i < rawData.inventory.length; i++) {
                     const row = rawData.inventory[i];
                     if (!row) continue;
 
-                    // D: WB article number. F: barcode for rows without a WB article number.
+                    // Use WB article number first, or an unambiguous financial barcode if the ID is missing.
                     const barcode = cleanStr(row[5]);
-                    const wbId = cleanStr(row[3]) || inventoryWbIdByBarcode.get(barcode);
-                    if (!wbId || wbId === '0') continue;
+                    const inventoryWbId = cleanStr(row[3]);
+                    const wbId = inventoryWbId && inventoryWbId !== '0' ? inventoryWbId : inventoryWbIdByBarcode.get(barcode);
+                    const sku = getReportSku(wbId, {
+                        sellerSku: cleanStr(row[2]),
+                        size: row[6] === 0 ? '0' : cleanStr(row[6]),
+                        barcode
+                    });
+                    if (!sku) continue;
 
-                    let sku = skuMap[wbId] ?? inventoryOnlyById.get(wbId);
-                    if (!sku) {
-                        sku = {
-                            originalIndex: originIndexCounter++,
-                            wbSku: wbId,
-                            sellerSku: cleanStr(row[2]) || '未知',
-                            size: row[6] === 0 ? '0' : cleanStr(row[6]) || '-',
-                            barcode: barcode || '-',
-                            inventoryOnly: true
-                        };
-                        inventoryOnlyById.set(wbId, sku);
-                    }
                     sku.inTransit = (sku.inTransit ?? 0) + parseWBNumber(row[7]);
                     sku.returned = (sku.returned ?? 0) + parseWBNumber(row[8]);
                     sku.stock = (sku.stock ?? 0) + parseWBNumber(row[9]);
                 }
             }
 
-            inventoryOnlyDataList = Array.from(inventoryOnlyById.values());
-
-            let unmatchedStorage = 0;
+            let storageWithoutId = 0;
             if (rawData.storage) {
                 for (let i = 1; i < rawData.storage.length; i++) {
                     const row = rawData.storage[i];
@@ -1928,14 +1953,18 @@
                     // O: WB article number. R: storage fee in RUB.
                     const wbId = cleanStr(row[14]);
                     const fee = parseWBNumber(row[17]);
-                    const sku = skuMap[wbId];
+                    const sku = getReportSku(wbId, {
+                        sellerSku: cleanStr(row[13]),
+                        barcode: cleanStr(row[9]),
+                        size: row[8] === 0 ? '0' : cleanStr(row[8])
+                    });
                     if (sku) sku.storage = (sku.storage ?? 0) + fee;
-                    else unmatchedStorage += fee;
+                    else storageWithoutId += fee;
                 }
             }
 
             let promotionSpend = 0;
-            let unmatchedAds = 0;
+            let adsWithoutId = 0;
             if (rawData.ads) {
                 for (let i = 1; i < rawData.ads.length; i++) {
                     const row = rawData.ads[i];
@@ -1943,16 +1972,23 @@
 
                     const fee = parseWBNumber(row[2]);
                     promotionSpend += fee;
-                    const sku = skuMap[cleanStr(row[1])];
+                    const sku = getReportSku(cleanStr(row[1]), { sellerSku: cleanStr(row[0]) });
                     if (sku) sku.otherDeductions = (sku.otherDeductions ?? 0) + fee;
-                    else unmatchedAds += fee;
+                    else adsWithoutId += fee;
                 }
             }
 
-            skuDataList = Object.values(skuMap);
+            const financialSkus = Object.values(skuMap);
+            const nonFinancialSkus = Array.from(nonFinancialById.values());
+            nonFinancialSkus.forEach(sku => {
+                sku.sellerSku ||= sku.wbSku;
+                const hasReportedFees = sku.storage !== null || sku.otherDeductions !== null;
+                const expenseResult = hasReportedFees ? 0 - ((sku.storage ?? 0) + (sku.otherDeductions ?? 0)) : null;
+                sku.grossProfit = sku.bookGrossProfit = expenseResult;
+            });
             let positiveGMV = 0;
 
-            skuDataList.forEach(s => {
+            financialSkus.forEach(s => {
                 s.revenuePerItem = s.signoffItem - s.returnItem; 
                 s.signoffRate = s.deliveryCount ? (s.revenuePerItem / s.deliveryCount) * 100 : 0;
                 s.gmv = s.signoffSum - s.returnSum;
@@ -1965,7 +2001,7 @@
             document.getElementById('val_unallocated').innerText = globalUnallocated.toLocaleString('en-US', {minimumFractionDigits: 2});
 
             let missingCosts = 0;
-            skuDataList.forEach(s => {
+            financialSkus.forEach(s => {
                 s.allocatedFee = positiveGMV > 0 ? (Math.max(0, s.gmv) / positiveGMV) * globalUnallocated : 0;
                 s.hasCost = Object.hasOwn(costDB, s.wbSku);
                 if (s.hasCost) {
@@ -1983,28 +2019,31 @@
                 s.netPlatformFees = s.commission + s.bankFee + s.logistics + (s.storage ?? 0)
                     + (s.otherDeductions ?? 0) + s.acceptanceFee + s.fines + s.extraPayment
                     + s.allocatedFee - s.defectComp - s.damageComp;
-                s.grossProfit = s.hasCost ? s.gmv - s.netPlatformFees - s.incomeCost : null;
-                s.bookGrossProfit = s.hasCost ? s.gmv - s.netPlatformFees - s.bookCost : null;
+                const noSales = s.signoffItem === 0 && s.returnItem === 0 && s.gmv === 0;
+                const contribution = s.gmv - s.netPlatformFees;
+                s.grossProfit = s.hasCost ? contribution - s.incomeCost : (noSales ? contribution : null);
+                s.bookGrossProfit = s.hasCost ? contribution - s.bookCost : (noSales ? contribution : null);
             });
 
             const coverage = document.getElementById('sku-coverage');
-            const available = skuDataList.length;
-            const matchedInventory = skuDataList.filter(s => s.stock !== null).length;
-            const formatCoverage = (label, report, fee) => !report
-                ? label + '未导入'
-                : label + '未匹配金额 ' + formatMoney(fee) + ' ₽';
+            const financialCount = financialSkus.length;
+            const matchedInventory = financialSkus.filter(s => s.stock !== null).length;
+            const nonFinancialStorage = nonFinancialSkus.reduce((total, s) => total + (s.storage ?? 0), 0);
+            const nonFinancialAds = nonFinancialSkus.reduce((total, s) => total + (s.otherDeductions ?? 0), 0);
             const messages = [
-                rawData.inventory ? '库存匹配 ' + matchedInventory + '/' + available : '库存未导入',
-                formatCoverage('仓储', rawData.storage, unmatchedStorage),
-                formatCoverage('广告', rawData.ads, unmatchedAds),
-                '缺成本 ' + missingCosts + '/' + available,
+                '商品 ' + (financialCount + nonFinancialSkus.length) + ' 个（有财报 ' + financialCount + '，无财报 ' + nonFinancialSkus.length + '）',
+                rawData.inventory ? '财报库存匹配 ' + matchedInventory + '/' + financialCount : '库存未导入',
+                '财报缺成本 ' + missingCosts + '/' + financialCount
             ];
-            if (inventoryOnlyDataList.length) {
-                messages.push('仅库存商品 ' + inventoryOnlyDataList.length + ' 个（库存筛选可见）');
-            }
+            if (!rawData.storage) messages.push('仓储未导入');
+            else if (nonFinancialStorage !== 0) messages.push('无财报商品仓储费 ' + formatMoney(nonFinancialStorage) + ' ₽');
+            if (!rawData.ads) messages.push('广告未导入');
+            else if (nonFinancialAds !== 0) messages.push('无财报商品推广费 ' + formatMoney(nonFinancialAds) + ' ₽');
+            if (storageWithoutId !== 0) messages.push('无法识别 WB 编号的仓储费 ' + formatMoney(storageWithoutId) + ' ₽');
+            if (adsWithoutId !== 0) messages.push('无法识别 WB 编号的推广费 ' + formatMoney(adsWithoutId) + ' ₽');
             messages.push('财务推广实扣 ' + formatMoney(financialPromotionDeductions) + ' ₽');
             if (rawData.ads) messages.push('推广统计花费 ' + formatMoney(promotionSpend) + ' ₽');
-            if (!rawData.storage || !rawData.ads || unmatchedStorage !== 0 || unmatchedAds !== 0) {
+            if (!rawData.storage || !rawData.ads || storageWithoutId !== 0 || adsWithoutId !== 0) {
                 messages.push('利润按已匹配的费用估算');
             }
             if (unclassifiedDeductions !== 0) messages.push('其他无 SKU 财务扣款待对账 ' + formatMoney(unclassifiedDeductions) + ' ₽');
@@ -2012,6 +2051,7 @@
             coverage.textContent = messages.join('　·　');
             coverage.classList.remove('hidden');
 
+            skuDataList = financialSkus.concat(nonFinancialSkus);
             hasSkuReport = true;
             clearSelection();
             generateBriefData();
@@ -2030,6 +2070,13 @@
             briefDataList = skuDataList.map(item => {
                 const { inTransit, returned, stock } = item;
                 const totalPlatformStock = stock === null ? null : inTransit + returned + stock;
+                const identity = {
+                    sellerSku: item.sellerSku, wbSku: item.wbSku, barcode: item.barcode,
+                    financialStatus: item.financialStatus,
+                    inTransit, returned, stock, totalPlatformStock,
+                    storage: item.storage, otherDeductions: item.otherDeductions
+                };
+                if (item.financialStatus === '无财报') return { ...identity, periodProfitRUB: item.grossProfit };
 
                 const deliveryCount = item.deliveryCount || 0;
                 const actualPurchase = item.revenuePerItem || 0; 
@@ -2072,20 +2119,21 @@
                 const returnAmount = canCalculateProfit ? unitGrossMargin - unitCostRUB - dynamicTax : null;
                 const returnLoss3 = canCalculateProfit ? (taxSystem === 'tax11_all_in' ? 0 : Math.max(0, returnAmount) * 0.03) : null;
                 const netProfitRUB = canCalculateProfit ? returnAmount - estDamage3 - returnLoss3 : null;
+                const noSales = signoffItem === 0 && returnItem === 0 && gmv === 0;
+                const periodProfitRUB = canCalculateProfit ? netProfitRUB * actualPurchase : (noSales ? item.grossProfit : null);
                 const unitNetProfitRMB = canCalculateProfit ? netProfitRUB / item.exchangeRate : null;
                 const unitNetProfitRate = canCalculateProfit && avgPrice > 0 ? (netProfitRUB / avgPrice) * 100 : null;
                 const unitROI = canCalculateProfit && item.cnyCost > 0 ? (unitNetProfitRMB / item.cnyCost) * 100 : null;
 
                 return {
-                    sellerSku: item.sellerSku, wbSku: item.wbSku, barcode: item.barcode,
-                    inTransit, returned, stock, totalPlatformStock,
+                    ...identity,
                     deliveryCount, actualPurchase, signoffItem, returnItem, damageItem, signoffRate,
                     gmv,
                     pctCommission, pctBankFee, pctLogistics, pctStorage, pctAds, pctDefect, pctDamage, pctFines, pctExtra, pctTotalFees,
                     bookGrossMargin, avgPrice, totalCost, totalCostRate,
                     unitBookGrossMargin, unitGrossMargin, unitCostRUB,
                     salesTax6, profitTax15, vat5, dynamicTax, estDamage3, returnAmount, returnLoss3, netProfitRUB,
-                    unitNetProfitRMB, unitNetProfitRate, unitROI, cnyCost: item.cnyCost
+                    periodProfitRUB, unitNetProfitRMB, unitNetProfitRate, unitROI, cnyCost: item.cnyCost
                 };
             });
         }
@@ -2113,16 +2161,17 @@
 
         function toggleBriefGroup(group) { foldedState[group] = !foldedState[group]; renderBriefHeaders(); renderBriefBody(); }
 
-        const inventoryFilterKeys = new Set(['inTransit', 'returned', 'stock']);
-
-        function getMainTableSource(openingColumn) {
-            const includeInventoryOnly = inventoryFilterKeys.has(openingColumn)
-                || Object.keys(activeFilters).some(key => inventoryFilterKeys.has(key));
-            return includeInventoryOnly ? skuDataList.concat(inventoryOnlyDataList) : skuDataList;
+        function formatSkuCell(value, item, column) {
+            const escaped = escapeHtml(value);
+            if (column.key === 'sellerSku') return `<span class="sku-name" title="${escaped}">${escaped}</span>`;
+            if (column.key === 'financialStatus' && item.financialStatus === '无财报') {
+                return `<span class="sku-source-label" title="在库存、仓储或推广报表中有记录">${escaped}</span>`;
+            }
+            return escaped;
         }
 
         function applyFiltersAndRender() {
-            filteredDataList = getMainTableSource().filter(item => {
+            filteredDataList = skuDataList.filter(item => {
                 for (let key in activeFilters) {
                     const colDef = columnsConfig.find(c => c.key === key);
                     if (!colDef) continue;
@@ -2188,7 +2237,7 @@
 
         function renderBody() {
             const tbody = document.getElementById('tableBody');
-            if(filteredDataList.length === 0) { tbody.innerHTML = `<tr><td colspan="34" class="p-10 text-center text-slate-400 font-bold">无数据</td></tr>`; return; }
+            if(filteredDataList.length === 0) { tbody.innerHTML = `<tr><td colspan="${columnsConfig.length}" class="p-10 text-center text-slate-400 font-bold">无数据</td></tr>`; return; }
             let html = '';
             filteredDataList.forEach((item, rowIndex) => {
                 const isLocked = lockedRows.has(item.wbSku);
@@ -2198,10 +2247,8 @@
                     let tdClass = `p-3 text-${col.align} ${col.color || ''} ${col.bg || ''}`;
                     if (col.groupBorder) tdClass += ` border-r-[2px] border-r-slate-300`;
                     if (col.type === 'string' || col.key === 'grossProfit' || col.key === 'bookGrossProfit') tdClass += ' font-bold';
-                    const inventoryBadge = item.inventoryOnly && col.key === 'sellerSku'
-                        ? ' <span class="inventory-only-label" title="本期财务报表没有此商品的记录">仅库存</span>'
-                        : '';
-                    html += `<td class="${tdClass}" data-row="${rowIndex}" data-col="${colIndex}" data-wbid="${escapeHtml(item.wbSku)}" ${['number', 'money', 'percent'].includes(col.type) ? `data-type="${col.type}"${Number.isFinite(rawVal) ? ` data-raw="${rawVal}"` : ''}` : ''}>${escapeHtml(displayVal)}${inventoryBadge}</td>`;
+                    const cellContent = formatSkuCell(displayVal, item, col);
+                    html += `<td class="${tdClass}" data-row="${rowIndex}" data-col="${colIndex}" data-wbid="${escapeHtml(item.wbSku)}" ${['number', 'money', 'percent'].includes(col.type) ? `data-type="${col.type}"${Number.isFinite(rawVal) ? ` data-raw="${rawVal}"` : ''}` : ''}>${cellContent}</td>`;
                 });
                 html += `</tr>`;
             });
@@ -2246,7 +2293,7 @@
             const groupLabels = { 'grp-inv': '库存明细', 'grp-signoff': '漏斗明细', 'grp-fee': '扣费明细', 'grp-avgprice': '账面毛利', 'grp-calc': '精算明细' };
             
             briefColumnsConfig.forEach((col, index) => {
-                let visibilityClass = (col.group && foldedState[col.group]) ? 'col-hidden' : '';
+                const visibilityClass = (col.group && !col.showInOverview && foldedState[col.group]) ? 'col-hidden' : '';
                 
                 let topWidgetHtml = ''; 
                 if (col.toggleControl) {
@@ -2312,7 +2359,7 @@
 
             // 与 Excel 一致：筛选项由“其他列当前筛选后的数据”生成，
             // 但打开本列时暂时忽略本列自身的筛选条件。
-            const sourceData = isBrief ? briefDataList : getMainTableSource(key);
+            const sourceData = isBrief ? briefDataList : skuDataList;
             const dataSrc = sourceData.filter(item => {
                 for (const filterKey in filterStore) {
                     if (filterKey === key) continue;
@@ -2421,9 +2468,11 @@
 
         function renderBriefBody() {
             const tbody = document.getElementById('briefTableBody');
-            if(filteredBriefList.length === 0) { tbody.innerHTML = `<tr><td colspan="40" class="p-10 text-center text-slate-400 font-bold">无数据</td></tr>`; return; }
+            if(filteredBriefList.length === 0) { tbody.innerHTML = `<tr><td colspan="${briefColumnsConfig.filter(c => !c.group || c.showInOverview || !foldedState[c.group]).length}" class="p-10 text-center text-slate-400 font-bold">无数据</td></tr>`; return; }
             
-            const feeColumns = briefColumnsConfig.filter(col => col.group === 'grp-fee' || col.toggleControl === 'grp-fee');
+            const feeColumns = briefColumnsConfig.filter(col =>
+                col.type === 'percent' && (col.group === 'grp-fee' || col.toggleControl === 'grp-fee')
+            );
             // Use all SKUs so that colors and widths stay stable when the table is filtered.
             const feeMaxByColumn = Object.fromEntries(feeColumns.map(({key}) => [
                 key,
@@ -2457,11 +2506,11 @@
                         displayVal = formatValueForFilter(rawVal, col.type);
                     }
 
-                    let visibilityClass = (col.group && foldedState[col.group]) ? 'col-hidden' : '';
+                    const visibilityClass = (col.group && !col.showInOverview && foldedState[col.group]) ? 'col-hidden' : '';
                     let tdClass = `p-2.5 text-${col.align} text-[13px] ${visibilityClass} ${col.bg || ''}`;
                     if (col.groupBorder) tdClass += ` border-r-[2px] border-r-slate-300`;
                     
-                    let cellContent = escapeHtml(displayVal);
+                    let cellContent = formatSkuCell(displayVal, item, col);
                     let valNum = parseFloat(rawVal);
 
                     if (col.isDataBar && Number.isFinite(rawVal)) {
