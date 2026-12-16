@@ -707,7 +707,8 @@
         }
         .sku-tab { min-height: 34px; padding: 7px 14px; font-size: 13px; }
         .sku-tab-active { color: var(--primary); background: var(--surface); box-shadow: 0 1px 4px rgb(28 45 84 / 10%); }
-        .sku-toolbar-actions.flex { gap: 12px; }
+        .sku-toolbar-meta { margin-left: auto; }
+        .sku-toolbar-meta, .sku-toolbar-actions.flex { gap: inherit; }
         .row-counter, #unallocated-total {
             color: var(--text-soft);
             font-size: 12px;
@@ -734,19 +735,20 @@
             font-weight: 600;
         }
         .clear-filter-action:hover { background: var(--primary-soft); }
-        .tax-control-card {
+        .tax-control-card, .loss-control-card {
             position: relative;
             padding: 8px 11px 8px 51px;
-            min-width: 304px;
+            min-height: 57px;
             border: var(--border);
             border-radius: var(--radius-lg);
             background: var(--surface);
             transition: border-color .16s, box-shadow .16s;
         }
-        .tax-control-card:hover { border-color: #b6bfee; }
+        .tax-control-card { min-width: 304px; }
+        .tax-control-card:hover, .loss-control-card:hover { border-color: #b6bfee; }
         .tax-control-card:focus-within { border-color: var(--primary); box-shadow: var(--focus); }
         .tax-control-main > div:last-child { display: flex; align-items: center; gap: 9px; }
-        .tax-icon {
+        .setting-icon {
             display: grid;
             place-items: center;
             position: absolute;
@@ -781,6 +783,62 @@
             font-size: 11px;
             line-height: 1.5;
             white-space: normal;
+        }
+        .loss-control-card {
+            display: grid;
+            align-content: center;
+            gap: 3px;
+            padding-block: 5px;
+            font-size: 11px;
+            line-height: 16px;
+            white-space: nowrap;
+        }
+        .loss-heading, .loss-fields, .loss-fields label, .loss-input {
+            display: flex;
+            align-items: center;
+        }
+        .loss-heading, .loss-fields { justify-content: space-between; gap: 12px; }
+        .loss-heading { color: var(--text-soft); }
+        .loss-heading strong { font-size: 12px; font-weight: 620; color: var(--text); }
+        .loss-fields label { flex: 1; gap: 5px; color: var(--text-secondary); font-weight: 500; cursor: text; }
+        .loss-input, .loss-exempt { flex: 1 0 62px; width: 62px; }
+        .loss-input {
+            height: 25px;
+            padding-inline: 4px;
+            gap: 3px;
+            color: var(--text-soft);
+            background: var(--surface-soft);
+            border: var(--border);
+            border-radius: var(--radius-sm);
+            transition: border-color .16s, box-shadow .16s;
+        }
+        .loss-input:focus-within { background: var(--surface); border-color: var(--primary); box-shadow: var(--focus); }
+        .loss-input input {
+            width: 100%;
+            min-width: 0;
+            appearance: textfield;
+            text-align: center;
+            background: transparent;
+            color: var(--primary-strong);
+            font-size: 12px;
+            font-weight: 650;
+        }
+        .loss-input input:focus-visible { outline: none; }
+        .loss-input input::placeholder { color: var(--text-secondary); opacity: 1; }
+        .loss-input input::-webkit-inner-spin-button,
+        .loss-input input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+        .loss-input:has(input:invalid) { border-color: var(--danger); background: var(--danger-soft); box-shadow: none; }
+        .loss-exempt, .loss-input:has(input:disabled) { display: none; }
+        .loss-input:has(input:disabled) + .loss-exempt {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 25px;
+            gap: 4px;
+            border-radius: var(--radius-sm);
+            background: var(--surface-head);
+            color: var(--text-soft);
+            cursor: not-allowed;
         }
         .primary-action {
             padding: 0 17px;
@@ -1227,20 +1285,36 @@
             #dashboard-results .glass-panel > .grid > div { padding-block: 11px; }
             #dashboard-results > .grid:last-child > div { min-height: 112px; padding-block: 13px; }
         }
+        @media (max-width: 1500px) {
+            .sku-toolbar.flex { gap: 8px; }
+            .sku-tab { padding-inline: 11px; }
+            .tax-select { width: 200px; }
+        }
+        @media (min-width: 768px) and (max-width: 1439px), (max-width: 379px) {
+            .sku-tab { gap: 6px; padding-inline: 8px; font-size: 12px; }
+            .sku-toolbar .primary-action { padding-inline: 10px; font-size: 13px; }
+            .row-counter { gap: 4px; }
+            .row-counter i { display: none; }
+            .clear-filter-action, #unallocated-total { padding-inline: 7px; }
+        }
+        @media (min-width: 1280px) and (max-width: 1359px), (max-width: 379px) {
+            .sku-toolbar .setting-icon { display: none; }
+            .tax-control-card, .loss-control-card { padding-left: 11px; min-width: 0; }
+        }
+        @media (min-width: 768px) and (max-width: 1279px) {
+            .sku-toolbar-actions.flex { flex: 1 1 100%; flex-wrap: nowrap; }
+            .tax-control-card, .loss-control-card { flex-grow: 1; }
+        }
         @media (max-width: 1340px) {
             #module-import .grid > .group { padding-inline: 14px; }
             #module-import .group > .relative { gap: 12px 8px; }
             #module-import .group p:nth-child(2) { font-size: 14px; }
-            .sku-toolbar-actions.flex { gap: 8px; }
-            .sku-tab { padding-inline: 11px; }
             #dashboard-results .modern-hover { padding-inline: 16px; }
         }
         @media (max-width: 1199px) {
             #module-import > :first-child .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             #dashboard-results > .grid:last-child { grid-template-columns: repeat(3, minmax(0,1fr)); }
             #dashboard-results .glass-panel.modern-hover .relative > p { font-size: 12px; }
-            .sku-toolbar { gap: 10px; }
-            .sku-toolbar-actions.flex { flex: 1 1 auto; justify-content: flex-start; }
             .brief-kpi-strip { grid-template-columns: repeat(5, minmax(155px, 1fr)); overflow-x: auto; }
         }
         @media (max-width: 900px) {
@@ -1276,8 +1350,10 @@
             #module-sku { height: auto; min-height: 100%; }
             #module-sku .table-container { flex: auto; min-height: 340px; max-height: 68dvh; }
             .sku-toolbar { padding: 12px; }
+            .sku-toolbar-meta { margin-left: 0; }
             .sku-toolbar-actions.flex { width: 100%; }
-            .tax-control-card { width: 100%; min-width: 0; }
+            .tax-control-card, .loss-control-card { width: 100%; min-width: 0; }
+            .tax-control-main > div:last-child { min-width: 0; }
             .tax-select { width: 100%; }
             .primary-action { width: 100%; justify-content: center; }
             .brief-kpi-strip { padding: 10px; gap: 8px; }
@@ -1654,17 +1730,19 @@
                         </button>
                     </div>
                     
-                    <div class="sku-toolbar-actions flex items-center gap-2 flex-wrap justify-end">
+                    <div class="sku-toolbar-meta flex items-center flex-wrap">
                         <span class="row-counter"><i class="ph-bold ph-rows"></i> 展示 <strong id="skuCount">0</strong> 行</span>
                         
                         <button onclick="clearAllFilters()" class="clear-filter-action hidden" id="btnClearFilters"><i class="ph-bold ph-funnel-x mr-1"></i> 清除筛选</button>
                         <span id="unallocated-total" class="hidden text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200 shadow-inner">
                             全局杂费: <span class="text-slate-800" id="val_unallocated">0</span> <span data-report-currency>₽</span>
                         </span>
+                    </div>
 
+                    <div class="sku-toolbar-actions flex items-center flex-wrap justify-end">
                         <div class="tax-control-card">
                             <div class="tax-control-main">
-                                <div class="tax-icon"><i class="ph-bold ph-bank"></i></div>
+                                <div class="setting-icon"><i class="ph-bold ph-bank"></i></div>
                                 <div>
                                     <label for="tax-system" class="tax-control-label">店铺税制</label>
                                     <select id="tax-system" class="tax-select">
@@ -1672,12 +1750,37 @@
                                         <option value="tax15">俄罗斯 标准税制: 利润税 15%</option>
                                         <option value="tax6_vat5">俄罗斯 销售税 6% + VAT 5%</option>
                                         <option value="tax15_vat5">俄罗斯 利润税 15% + VAT 5%</option>
-                                        <option value="tax11_all_in">11% 全包税制 (免3%损耗)</option>
+                                        <option value="tax11_all_in">11% 全包税制（免回款损耗）</option>
                                         <option value="kg_ecommerce2">吉尔吉斯斯坦: 电子商务税 2%</option>
                                     </select>
                                 </div>
                             </div>
-                            <p id="tax-formula-hint" class="tax-formula-hint">平均售价 × 6%，另扣货损3%与回款损耗3%</p>
+                            <p id="tax-formula-hint" class="tax-formula-hint">税金＝平均售价 × 6%</p>
+                        </div>
+
+                        <div class="loss-control-card" role="group" aria-labelledby="loss-heading">
+                            <div class="setting-icon" aria-hidden="true"><i class="ph-bold ph-sliders-horizontal"></i></div>
+                            <div class="loss-heading">
+                                <strong id="loss-heading">损耗设置</strong>
+                                <span id="loss-hint">留空默认 3%</span>
+                            </div>
+                            <div class="loss-fields">
+                                <label for="damage-rate" title="预估货损＝平均售价 × 货损率">
+                                    货损
+                                    <span class="loss-input">
+                                        <input id="damage-rate" type="number" inputmode="decimal" min="0" max="100" step="any"
+                                               placeholder="3" aria-label="预估货损率（%）" aria-describedby="loss-hint" />%
+                                    </span>
+                                </label>
+                                <label for="return-loss-rate" title="回款损耗＝正回款金额 × 回款损耗率">
+                                    回款
+                                    <span class="loss-input">
+                                        <input id="return-loss-rate" type="number" inputmode="decimal" min="0" max="100" step="any"
+                                               placeholder="3" aria-label="回款损耗率（%）" aria-describedby="loss-hint" />%
+                                    </span>
+                                    <span class="loss-exempt" title="11% 全包税制免回款损耗"><i class="ph-bold ph-lock-simple" aria-hidden="true"></i>免除</span>
+                                </label>
+                            </div>
                         </div>
                         
                         <button id="generate-sku-report" onclick="processRealData()" class="primary-action disabled:opacity-50 disabled:cursor-wait">
@@ -1789,7 +1892,8 @@
         window.onload = function() {
             loadCostDB();
             renderCostTable();
-            updateTaxFormulaHint();
+            initLossSettings();
+            refreshBriefSettings();
             switchGlobalTab('import');
         };
 
@@ -2517,9 +2621,9 @@
             { key: 'salesTax6', label: '销售税6%', type: 'money', align: 'center', group: 'grp-calc', bg: 'cell-sub' },
             { key: 'profitTax15', label: '利润税15%', type: 'money', align: 'center', group: 'grp-calc', bg: 'cell-sub' },
             { key: 'vat5', label: '增值税5%', type: 'money', align: 'center', group: 'grp-calc', bg: 'cell-sub' },
-            { key: 'estDamage3', label: '预估货损3%', type: 'money', align: 'center', group: 'grp-calc', bg: 'cell-sub' },
+            { key: 'estDamage3', label: '预估货损', type: 'money', align: 'center', group: 'grp-calc', bg: 'cell-sub' },
             { key: 'returnAmount', label: '回款金额', type: 'money', align: 'center', group: 'grp-calc', bg: 'cell-sub' },
-            { key: 'returnLoss3', label: '回款损耗3%', type: 'money', align: 'center', group: 'grp-calc', bg: 'cell-sub' },
+            { key: 'returnLoss3', label: '回款损耗', type: 'money', align: 'center', group: 'grp-calc', bg: 'cell-sub' },
             { key: 'netProfitRUB', label: '单件净利润 (₽)', type: 'money', align: 'center', group: 'grp-calc', bg: 'cell-sub' },
             { key: 'periodProfitRUB', label: '本期利润₽', type: 'money', align: 'center', group: 'grp-calc', showInOverview: true, isColorText: true, bg: 'cell-main' },
             { key: 'periodProfitRMB', label: '本期利润￥', type: 'money', align: 'center', isColorText: true, bg: 'cell-main' },
@@ -2530,17 +2634,72 @@
         ];
 
         const TAX_FORMULA_HINTS = {
-            tax6: '税金＝平均售价 × 6%；另扣货损3%与回款损耗3%',
+            tax6: '税金＝平均售价 × 6%',
             tax15: '账面毛利＞0时按15%计税；亏损时税金为0',
             tax6_vat5: '税金＝售价 × 6% ＋ 售价 × (5 / 105)',
             tax15_vat5: '税金＝正账面毛利 × 15% ＋ 售价 × (5 / 105)',
-            tax11_all_in: '税金＝售价 × 11%；保留货损3%，免回款损耗3%',
-            kg_ecommerce2: '税金＝平均售价 × 2%；另扣货损3%与回款损耗3%'
+            tax11_all_in: '税金＝售价 × 11%，免回款损耗',
+            kg_ecommerce2: '税金＝平均售价 × 2%'
         };
 
-        function updateTaxFormulaHint() {
+        const LOSS_SETTINGS_KEY = 'wb_sku_loss_rates';
+        const DEFAULT_LOSS_PERCENT = 3;
+        // 保存用户填写的百分数。null 表示留空，0 表示不扣损耗。
+        const lossPercent = { damage: null, returnLoss: null };
+
+        function initLossSettings() {
+            let saved;
+            try {
+                saved = JSON.parse(localStorage.getItem(LOSS_SETTINGS_KEY));
+            } catch (error) {
+                console.warn('损耗设置读取失败，已使用默认比例。', error);
+            }
+
+            const inputs = {
+                damage: document.getElementById('damage-rate'),
+                returnLoss: document.getElementById('return-loss-rate')
+            };
+            for (const [key, input] of Object.entries(inputs)) {
+                const value = saved?.[key];
+                if (Number.isFinite(value) && value >= 0 && value <= 100) lossPercent[key] = value;
+                input.value = lossPercent[key] ?? '';
+
+                function applyRate() {
+                    if (!input.validity.valid) return;
+                    const percent = input.value === '' ? null : input.valueAsNumber;
+                    if (percent === lossPercent[key]) return;
+                    lossPercent[key] = percent;
+                    try {
+                        localStorage.setItem(LOSS_SETTINGS_KEY, JSON.stringify(lossPercent));
+                    } catch (error) {
+                        showToast('损耗设置已生效，浏览器未能保存设置');
+                    }
+                    refreshBriefSettings();
+                }
+
+                let beforeEdit;
+                input.addEventListener('focus', () => { beforeEdit = input.value; });
+                input.addEventListener('input', applyRate);
+                input.addEventListener('keydown', event => {
+                    if (event.key === 'Enter') input.blur();
+                });
+                input.addEventListener('blur', () => {
+                    if (input.validity.valid) return;
+                    input.value = beforeEdit;
+                    applyRate();
+                    showToast('请输入 0 到 100 之间的百分数，已恢复修改前的设置');
+                });
+            }
+        }
+
+        function getBriefSettings() {
             const taxSystem = document.getElementById('tax-system').value;
-            document.getElementById('tax-formula-hint').innerText = TAX_FORMULA_HINTS[taxSystem] || '';
+            const exempt = taxSystem === 'tax11_all_in';
+            return {
+                taxSystem, exempt,
+                damageRate: lossPercent.damage ?? DEFAULT_LOSS_PERCENT,
+                returnLossRate: exempt ? 0 : (lossPercent.returnLoss ?? DEFAULT_LOSS_PERCENT)
+            };
         }
 
         function updateBriefSummary(items = []) {
@@ -2582,13 +2741,20 @@
             });
         }
 
-        document.getElementById('tax-system').addEventListener('change', () => {
-            updateTaxFormulaHint();
-            if (skuDataList.length > 0) {
-                generateBriefData(); 
-                if (activeTab === 'brief') applyBriefFiltersAndRender();
+        function refreshBriefSettings() {
+            const { taxSystem, exempt, damageRate, returnLossRate } = getBriefSettings();
+            document.getElementById('tax-formula-hint').textContent = TAX_FORMULA_HINTS[taxSystem] || '';
+            document.getElementById('return-loss-rate').disabled = exempt;
+            briefColumnsConfig.find(col => col.key === 'estDamage3').label = `预估货损${damageRate}%`;
+            briefColumnsConfig.find(col => col.key === 'returnLoss3').label = `回款损耗${returnLossRate}%`;
+            if (skuDataList.length > 0) generateBriefData();
+            if (activeTab === 'brief') {
+                clearSelection();
+                applyBriefFiltersAndRender();
             }
-        });
+        }
+
+        document.getElementById('tax-system').addEventListener('change', refreshBriefSettings);
 
         function processRealData(preserveView = false) {
             if (pendingReports.size > 0) return;
@@ -2841,7 +3007,7 @@
         }
 
         function generateBriefData() {
-            const taxSystem = document.getElementById('tax-system').value;
+            const { taxSystem, damageRate, returnLossRate } = getBriefSettings();
 
             briefDataList = skuDataList.map(item => {
                 const { inTransit, returned, stock } = item;
@@ -2886,7 +3052,7 @@
                 const vat5 = avgPrice === null ? null : avgPrice * (5 / 105);
                 const allInTax11 = avgPrice === null ? null : avgPrice * 0.11;
                 const kgEcommerceTax2 = avgPrice === null ? null : avgPrice * 0.02;
-                const estDamage3 = avgPrice === null ? null : avgPrice * 0.03;
+                const estDamage3 = avgPrice === null ? null : avgPrice * (damageRate / 100);
                 const taxOptions = {
                     tax6: salesTax6,
                     tax15: profitTax15,
@@ -2898,7 +3064,7 @@
                 const dynamicTax = taxOptions[taxSystem] ?? null;
                 const canCalculateProfit = item.hasCost && actualPurchase > 0 && dynamicTax !== null;
                 const returnAmount = canCalculateProfit ? unitGrossMargin - unitCostRUB - dynamicTax : null;
-                const returnLoss3 = canCalculateProfit ? (taxSystem === 'tax11_all_in' ? 0 : Math.max(0, returnAmount) * 0.03) : null;
+                const returnLoss3 = canCalculateProfit ? Math.max(0, returnAmount) * (returnLossRate / 100) : null;
                 const netProfitRUB = canCalculateProfit ? returnAmount - estDamage3 - returnLoss3 : null;
                 const noSales = signoffItem === 0 && returnItem === 0 && gmv === 0;
                 const periodProfitRUB = canCalculateProfit ? netProfitRUB * actualPurchase : (noSales ? item.grossProfit : null);
